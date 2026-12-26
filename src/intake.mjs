@@ -216,6 +216,9 @@ export function evolveIntake(previous,message,locale,config){
   }
   if(intakePatterns.human.test(clause)){human=true;continue;}
   if(intakePatterns.greeting.test(clause)){greeting=true;continue;}
+  if(old.stage==='deadline'&&/^(?:не знаю(?:,? предложите сами)?|пока не знаю|не уверен(?:а)?|not sure(?: yet)?|i don.t know|bilmayman|hali bilmayman)[.! ]*$/iu.test(clause)){
+   details.deadline=clause;changed=true;questions.set('duration',clause);continue;
+  }
   if(intakePatterns.unsure.test(clause)||/^(?:пока )?не знаю(?: точн\p{L}*)? (?:срок|бюджет|формат|количество)/iu.test(clause)){uncertain=true;continue;}
   const query=intakeQuestions.find(([,pattern])=>pattern.test(clause));
   if(query){
@@ -268,7 +271,9 @@ export function evolveIntake(previous,message,locale,config){
    changed=true;
   }
   const explicitDeadline=clause.match(/^(?:срок|deadline|muddat)\s*[:=]\s*(.+)$/iu)?.[1];
-  const deadline=explicitDeadline||(clause.match(intakePatterns.deadline)??clause.match(intakePatterns.standaloneDate))?.[0];
+  const flexibleDeadline=/^(?:не горит|не срочно|без спешки|когда получится|на ваше усмотрение|не знаю(?:,? предложите сами)?|пока не знаю|no rush|whenever possible|not urgent|flexible|not sure|shoshilinch emas|farqi yo['‘’ʻ]?q|bilmayman)[.! ]*$/iu;
+  const naturalDeadline=/(?:через|за)\s+(?:неделю|месяц|год|полгода|пару\s+дней)|(?:на следующей неделе|в следующем месяце|сегодня|завтра|послезавтра|к выходным|до выходных|до конца месяца)|\b(?:in|within)\s+(?:a|an|one|two|three|four|\d+)\s+(?:day|week|month)s?\b|\b(?:today|next month|this weekend)\b|(?:bir|ikki|uch|to['‘’ʻ]?rt|besh)\s+(?:kun|hafta|oy)|(?:ertaga|bugun|keyingi hafta)/iu;
+  const deadline=explicitDeadline||(clause.match(intakePatterns.deadline)??clause.match(intakePatterns.standaloneDate)??clause.match(naturalDeadline))?.[0]||(old.stage==='deadline'&&flexibleDeadline.test(clause)?clause:null);
   if(deadline){
    details.deadline=deadline.trim().slice(0,100);
    changed=true;
