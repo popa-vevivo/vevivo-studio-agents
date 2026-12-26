@@ -1,0 +1,18 @@
+{
+  "name": "vevivo-studio-agents",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Client intake and public lead preparation for Vevivo Studio",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./intake": "./src/intake.mjs",
+    "./leads": "./src/leads.mjs"
+  },
+  "scripts": {
+    "demo": "node src/demo.mjs",
+    "test": "node --test"
+  }
+}
