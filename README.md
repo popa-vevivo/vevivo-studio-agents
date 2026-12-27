@@ -1,51 +1,42 @@
-<div align="center">
-
 # Vevivo Studio Agents
 
-**Поиск заказов и подготовка клиентских брифов для веб-студии**
+Two tools for a web studio's project intake. One prepares public project leads for review. The other turns a client conversation into a brief and an estimate.
 
-JavaScript · Node.js 24 · Без платного API
+[Run the demo](#quick-demo) · [How it works](#how-it-works) · [Studio integration](https://github.com/popa-vevivo/Vevivo-Studio)
 
-[Демонстрация](#демонстрация) · [Как устроено](#как-устроено) · [Vevivo Studio](https://vevivo.cc.cd)
+## Quick Demo
 
-</div>
-
-Два агента помогают провести заявку от открытой публикации до брифа и предварительной сметы. В репозитории — код обработки заявок, локальная демонстрация и сценарий для автоматического поиска.
-
-| Агент | Что делает |
-| --- | --- |
-| **Поиск заказов** | Задача ChatGPT по расписанию самостоятельно находит открытые публикации и проверяет оригинальные ссылки и даты. Код различает тип проекта, отмечает бюджет и срочность из публикации, убирает дубли и готовит подборку с черновиками откликов. |
-| **Приём заявок** | Локальный классификатор определяет формат сайта по тексту клиента. Помощник разбирает несколько требований в одном сообщении, отвечает на вопросы по срокам и ценам, сохраняет бриф и пересчитывает смету после правок. |
-
-## Демонстрация
-
-Требуется Node.js 24 или новее. Демонстрация работает локально без зависимостей и ключей.
+Use **Node.js 24 or newer**. The demo runs locally with fictional data and sample prices.
 
 ```bash
+git clone https://github.com/popa-vevivo/vevivo-studio-agents.git
+cd vevivo-studio-agents
 npm run demo
+```
+
+| Demo | Result |
+| --- | --- |
+| A coffee shop asks for a landing page, a menu, and a contact form | The assistant asks for a deadline and produces a preliminary estimate of **480,000 UZS** using the demo price list. |
+| A public listing appears with two URLs, one with a tracking parameter | The lead tool returns **one listing** with the canonical URL and a draft reply for review. |
+
+## How It Works
+
+**Lead discovery.** A scheduled ChatGPT task checks original public listings and publication dates. The lead module normalizes URLs, removes duplicates, and groups suitable leads by project type. Published budget and urgency stay attached to the original details. It prepares drafts for the studio to review.
+
+**Client intake.** A local classifier identifies the website format. The assistant collects requirements, answers questions about scope and pricing, and recalculates the estimate after revisions. It can request an exact page count, such as when a client enters “5–7 pages,” or flag the conversation for a team member. Intake supports English, Russian, and Uzbek.
+
+| File | Purpose |
+| --- | --- |
+| [`src/intake.mjs`](src/intake.mjs) | Intake dialogue, price calculation, and serializable conversation state |
+| [`src/leads.mjs`](src/leads.mjs) | Source URL normalization, date checks, lead ranking, and digest formatting |
+| [`search-task.md`](search-task.md) | Prompt for the scheduled lead discovery task |
+
+The live [Vevivo Studio integration](https://github.com/popa-vevivo/Vevivo-Studio) stores conversation history in D1. A client can begin a brief on the website and resume it in Telegram through a one-time link. The Telegram bot sends lead digests and brief notifications to the studio owner.
+
+## Tests
+
+```bash
 npm test
 ```
 
-Первый пример проводит заказ на лендинг кофейни через три сообщения и выводит смету. Второй показывает, как две ссылки на одну публикацию превращаются в одну карточку заказа. Примеры используют вымышленные данные и демонстрационные цены.
-
-## Примеры диалога
-
-- «Нужен лендинг для кафе, меню и форма заявки, до пятницы» — помощник извлекает требования из одного сообщения.
-- «Сколько стоит лендинг?» — показывает начальную стоимость. «Убери форму» после готового брифа — обновляет смету.
-- «5–7 страниц» — просит точное количество. «Можно с менеджером?» — отмечает обращение для специалиста.
-- Русский, английский и узбекский поддерживаются в локальном помощнике. Для свободных вопросов вне брифа доступна передача специалисту.
-
-## Как устроено
-
-```mermaid
-flowchart LR
-    A["Поиск по расписанию"] --> B["Проверка и удаление дублей"]
-    B --> C["Подборка заказов"]
-    D["Сообщения клиента"] --> E["Бриф и смета"]
-```
-
-- `src/intake.mjs` — диалог и расчёт сметы. Состояние возвращается в JSON, поэтому его может сохранить любой чат-адаптер.
-- `src/leads.mjs` — нормализация ссылок, проверка дат и подготовка подборки из результатов поиска.
-- [Сценарий поиска](search-task.md) — инструкции для задачи, которая ищет оригиналы публикаций и передаёт результаты в студию.
-
-Рабочая интеграция хранит историю в D1. Клиент может начать бриф на сайте и продолжить его в Telegram по одноразовой ссылке. Telegram-бот присылает владельцу подборки и уведомления о собранных брифах. Код этих адаптеров находится в основном проекте. [Репозиторий Vevivo Studio](https://github.com/popa-vevivo/Vevivo-Studio)
+The suite checks intake across languages, pricing changes after a scope edit, page-count validation, escalation to a team member, and lead filtering and deduplication.
